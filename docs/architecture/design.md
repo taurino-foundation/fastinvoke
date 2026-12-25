@@ -1,8 +1,8 @@
-# VegaInvoke Design
+# FastInvoke Design
 
 ## Intent
 
-Build a new, independently implemented, typed, transport-neutral Python command and dependency engine. The package and distribution will be `vegainvoke`; the public base exception will be `VegaInvokeError`. No source, history, symlinks, or runtime/build dependencies will be taken from the four read-only reference checkouts.
+Build a new, independently implemented, typed, transport-neutral Python command and dependency engine. The package and distribution will be `fastinvoke`; the public base exception will be `FastInvokeError`. No source, history, symlinks, or runtime/build dependencies will be taken from the four read-only reference checkouts.
 
 ## Goals
 
@@ -21,24 +21,24 @@ Build a new, independently implemented, typed, transport-neutral Python command 
 
 ## Approaches Considered
 
-1. **Copy or adapt a reference implementation:** rejected because the references are read-only, copying is prohibited, and it would couple VegaInvoke to another project's internal contracts.
+1. **Copy or adapt a reference implementation:** rejected because the references are read-only, copying is prohibited, and it would couple FastInvoke to another project's internal contracts.
 2. **Implement every requested subsystem in one monolithic pass:** rejected because protocol, DI, lifecycle, Pydantic compatibility, process pools, and JS error reconstruction have distinct failure modes and need independent verification.
 3. **Build an original, modular library in verified increments:** selected. Establish the package, unified errors, DI core, and protocol first; add execution strategies and cross-version adapters behind stable interfaces, with isolated tests and documented support boundaries.
 
 ## Architecture Decisions
 
-- `vegainvoke` is the import package and distribution name; `VegaInvokeError` is the error root.
+- `fastinvoke` is the import package and distribution name; `FastInvokeError` is the error root.
 - A container owns singleton instances and provider caches. Invocation-scoped caches belong to an explicit resolution context; transients are not cached. `register_factory()` retains the reference API's singleton caching behavior.
 - Explicit `Depends` metadata—not a class annotation alone—selects a dependency. Compile provider/command signatures before hot-path execution; reject unresolved or ambiguous declarations early.
 - Async work is hosted by the caller. The library does not start a loop or mutate global asyncio/multiprocessing settings. AnyIO is the portability boundary; process execution is opt-in and has an explicit serialization boundary.
 - Canonical requests use `method`, `result_id`, `error_id`, and `args`; legacy aliases are accepted only through a documented migration path and never emitted on serialization. Responses remain `{ok, data}` with safe structured error data.
 - A single exception hierarchy owns stable codes and safe serialization. Internal causes remain available for Python chaining but are not exposed by default.
 - Reference analyses are documented as comparisons and do not imply source reuse.
-- The FuncInvoke checkout's `LICENSE` file was observed to be empty. VegaInvoke will not infer a license grant from it; until the project owner supplies a license, documentation must state that the licensing status is unspecified.
+- The FuncInvoke checkout's `LICENSE` file was observed to be empty. FastInvoke will not infer a license grant from it; until the project owner supplies a license, documentation must state that the licensing status is unspecified.
 
 ## Comparison Summary
 
-| Topic | Reference pattern | VegaInvoke choice |
+| Topic | Reference pattern | FastInvoke choice |
 |---|---|---|
 | FuncInvoke command registry | Registration-time compilation, Pydantic payload model, transport-neutral response; current registry combines registry, DI and dispatch and uses legacy protocol names. | Keep compile-time reflection and response envelope; separate protocol, validation, DI and dispatch; expose canonical names with explicit legacy input support. |
 | Dependency Injector | Composable providers, cache/lifetime choices, override stacks, graph traversal and resource adapters; broad provider API and inferred async mode add complexity. | Small typed provider set, explicit async resolve contract, declared graph edges, per-container/per-invocation caches, context-managed overrides and reverse dependency cleanup. |

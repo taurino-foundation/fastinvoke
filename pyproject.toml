@@ -1,0 +1,96 @@
+[project]
+name = "fastinvoke"
+version = "0.1.0"
+description = "A typed, transport-neutral command and dependency engine."
+readme = "README.md"
+requires-python = ">=3.10,<3.15"
+keywords = ["command-execution", "dependency-injection", "async", "transport-neutral"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Typing :: Typed",
+]
+dependencies = [
+    "annotated-doc>=0.0.4,<1",
+    "anyio>=4.4,<5",
+    "exceptiongroup>=1.0,<2; python_version < '3.11'",
+    "msgpack>=1.1,<2",
+    "pydantic>=1.10.21,!=2.0.*,!=2.1.*,!=2.2.*,!=2.3.*,!=2.4.*,!=2.5.*,!=2.6.*,!=2.7.*,!=2.8.*,!=2.9.*,!=2.10.*,!=2.11.*,<3; python_version < '3.14'",
+    "pydantic>=2.12,<3; python_version >= '3.14'",
+    "typing-extensions>=4.8,<5",
+]
+
+[project.optional-dependencies]
+trio = ["trio>=0.25,<1"]
+uvloop = ["uvloop>=0.19,<1; platform_system != 'Windows'"]
+
+[dependency-groups]
+lint = ["ruff>=0.13,<1"]
+typing = ["pyright>=1.1.400,<2"]
+test = ["trio>=0.25,<1", "pytest>=8.4,<10", "pytest-asyncio>=1.2,<2", "pytest-cov>=6.2,<8"]
+dev = [
+    { include-group = "lint" },
+    { include-group = "typing" },
+    { include-group = "test" },
+]
+
+[build-system]
+requires = ["uv_build>=0.13.0,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv]
+default-groups = ["dev"]
+
+[tool.uv.build-backend]
+module-name = "fastinvoke"
+module-root = "src"
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+src = ["src", "tests", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "UP", "B", "SIM", "C4", "RUF", "ASYNC", "S"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["S101"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "lf"
+
+[tool.pyright]
+include = ["src", "tests"]
+pythonVersion = "3.10"
+typeCheckingMode = "standard"
+reportMissingImports = "error"
+
+[tool.pytest.ini_options]
+minversion = "8.4"
+testpaths = ["tests"]
+addopts = ["-ra", "--strict-config", "--strict-markers"]
+asyncio_mode = "strict"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.coverage.run]
+branch = true
+source = ["fastinvoke"]
+
+[tool.coverage.report]
+fail_under = 95
+show_missing = true
+skip_covered = true
+precision = 1
+
+[tool.coverage.html]
+directory = "htmlcov"

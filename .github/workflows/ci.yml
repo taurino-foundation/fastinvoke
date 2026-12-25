@@ -1,0 +1,63 @@
+name: FastInvoke
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  javascript:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: examples/javascript
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - run: npm run example
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: '0.13.0'
+      - run: uv sync --locked --all-extras
+      - run: uv run --no-sync ruff check .
+      - run: uv run --no-sync ruff format --check .
+      - run: uv run --no-sync python scripts/check_line_limits.py
+      - run: uv run --no-sync pyright
+      - run: uv build
+      - name: Measure both native compatibility paths together
+        run: |
+          uv venv --python 3.13 .venv-legacy
+          uv pip install --python .venv-legacy/bin/python -e . --group test 'pydantic==1.10.21'
+          .venv-legacy/bin/python -m coverage run --data-file=.coverage.v1 -m pytest -q
+          uv run --no-sync coverage run --data-file=.coverage.v2 -m pytest -q
+          uv run --no-sync coverage combine .coverage.v1 .coverage.v2
+          uv run --no-sync coverage report -m
+  compatibility:
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.10', '3.11', '3.12', '3.13', '3.14']
+        os: [windows-latest, ubuntu-latest]
+        pydantic: ['1.10.21', '1.10.27', '2.12.0', '2.14.4']
+        exclude:
+          - {python: '3.14', pydantic: '1.10.21'}
+          - {python: '3.14', pydantic: '1.10.27'}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: '0.13.0'
+      - name: Install only one Pydantic family
+        shell: bash
+        run: |
+          uv venv --python '${{ matrix.python }}'
+          uv pip install -e '.[trio,uvloop]' --group test 'pydantic==${{ matrix.pydantic }}'
+          uv pip check
+          uv run --no-sync --python '${{ matrix.python }}' python -c "import pydantic,importlib.util; print(pydantic.VERSION); assert pydantic.VERSION[0]=='${{ matrix.pydantic }}'[0]; assert pydantic.VERSION[0]=='2' or not importlib.util.find_spec('pydantic_core')"
+          uv run --no-sync --python '${{ matrix.python }}' pytest -v

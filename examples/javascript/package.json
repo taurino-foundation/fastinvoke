@@ -1,0 +1,11 @@
+{
+  "name": "fastinvoke-reference",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc --strict",
+    "test": "npm run build && node --test invoke.test.js",
+    "example": "npm run build && node example.js && node dist/example.js"
+  },
+  "devDependencies": { "typescript": "5.9.3" }
+}

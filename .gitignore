@@ -1,0 +1,17 @@
+.venv/
+.venv-*/
+node_modules/
+.npm-cache/
+.coverage.*
+.uv-cache/
+.test-tmp/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.pyright/
+.coverage
+htmlcov/
+build/
+dist/
+*.egg-info/
