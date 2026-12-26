@@ -51,5 +51,3 @@ Pydantic v1 is supported only on Python 3.10–3.13; Python 3.14 requires Pydant
 ## License
 
 Copyright (c) 2026 taurino-foundation. Choose **[MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE)**. Both allow commercial and proprietary use. See [redistribution and third-party notices](LICENSE-STATUS.md) and [contribution terms](CONTRIBUTING.md).
-
-FuncInvoke, Dependency Injector, FastAPI and Starlette were architectural references, not bundled dependencies. The [FastInvoke license](LICENSE) does not grant rights to those projects.

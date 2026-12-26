@@ -40,10 +40,10 @@ Build a new, independently implemented, typed, transport-neutral Python command 
 
 | Topic | Reference pattern | FastInvoke choice |
 |---|---|---|
-| FuncInvoke command registry | Registration-time compilation, Pydantic payload model, transport-neutral response; current registry combines registry, DI and dispatch and uses legacy protocol names. | Keep compile-time reflection and response envelope; separate protocol, validation, DI and dispatch; expose canonical names with explicit legacy input support. |
-| Dependency Injector | Composable providers, cache/lifetime choices, override stacks, graph traversal and resource adapters; broad provider API and inferred async mode add complexity. | Small typed provider set, explicit async resolve contract, declared graph edges, per-container/per-invocation caches, context-managed overrides and reverse dependency cleanup. |
-| FastAPI | Signature/`Annotated` analysis and recursively compiled dependency graphs; validation/schema share Pydantic adapters and are coupled to HTTP/OpenAPI concepts. | Reuse Python typing concepts only; no HTTP stack; keep DI independent of Pydantic and isolate Pydantic v1/v2 handling in a compatibility module. |
-| Starlette | AnyIO thread offload, task groups, lifespan contexts, sequential background tasks; background failures after response send cannot rewrite that response. | Use structured AnyIO primitives and explicit ownership; keep post-dispatch errors observable through hooks and don't claim durable background execution. |
+| Command registry | Registration-time compilation, Pydantic payload model, transport-neutral response; current registry combines registry, DI and dispatch and uses legacy protocol names. | Keep compile-time reflection and response envelope; separate protocol, validation, DI and dispatch; expose canonical names with explicit legacy input support. |
+| Dependency providers | Composable providers, cache/lifetime choices, override stacks, graph traversal and resource adapters; broad provider API and inferred async mode add complexity. | Small typed provider set, explicit async resolve contract, declared graph edges, per-container/per-invocation caches, context-managed overrides and reverse dependency cleanup. |
+| Signature validation | Signature/`Annotated` analysis and recursively compiled dependency graphs; validation/schema share Pydantic adapters and are coupled to HTTP/OpenAPI concepts. | Reuse Python typing concepts only; no HTTP stack; keep DI independent of Pydantic and isolate Pydantic v1/v2 handling in a compatibility module. |
+| Background tasks | AnyIO thread offload, task groups, lifespan contexts, sequential background tasks; background failures after response send cannot rewrite that response. | Use structured AnyIO primitives and explicit ownership; keep post-dispatch errors observable through hooks and don't claim durable background execution. |
 
 ## Delivery Sequence
 

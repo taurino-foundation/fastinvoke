@@ -6,12 +6,12 @@ Local Windows 11 alpha build, 25 December 2026. Project root: `fastinvoke/`. The
 
 The library registers typed functions, separates payload, files and trusted injections, and dispatches without a transport server. Async handlers run on the host. Blocking handlers use threads by default. A process requires explicit opt-in and an importable handler. A real Windows spawn example returned host PID 1964 and worker PID 3408, sum 333283335000. The basic example and the wheel smoke test returned `{'ok': True, 'data': 'pongpong'}`. Named injection returned `replica`.
 
-| Read-only reference | Adopted idea | Deliberate difference |
+| Topic | Adopted idea | Deliberate difference |
 |---|---|---|
-| FuncInvoke | Registry, file separation, hooks, command codes | Explicit ownership and versioned graph compilation |
-| Dependency Injector | Providers, contextual overrides, resource lifetime | Typed keys, awaitable interface, no implicit async-mode discovery |
-| FastAPI | Type-driven field schemas and Annotated metadata | No HTTP layer; two native Pydantic paths |
-| Starlette | Host-owned lifespan and ordered background work | Explicit adapter drain instead of ASGI send lifecycle |
+| Command registry | Registry, file separation, hooks, command codes | Explicit ownership and versioned graph compilation |
+| Dependency providers | Providers, contextual overrides, resource lifetime | Typed keys, awaitable interface, no implicit async-mode discovery |
+| Signature validation | Type-driven field schemas and Annotated metadata | No HTTP layer; two native Pydantic paths |
+| Background tasks | Host-owned lifespan and ordered background work | Explicit adapter drain instead of ASGI send lifecycle |
 
 See `architecture/comparison.md` and `adr/0001-boundaries.md` for evidence and trade-offs. Git status was clean in all four before and after the implementation (main, master, master and main respectively). No reference dependency appeared in project metadata, the lockfile or the universal all-groups dependency tree. No reference code is required to build or run the package.
 
@@ -57,7 +57,7 @@ The small arithmetic job does not amortize IPC. Reuse pools and batch larger wor
 
 ## Contracts and limitations
 
-Change imports to `fastinvoke`. There is no shadow `funcinvoke` package. Use `CommandRegistry.command`, `register`, `bind`, `before`, `after`, `describe` and `dispatch`; configure `ExecutionEngine` and `ExecutionStrategy` in Python. Shared engines and containers are borrowed: drain all registries before closing the shared owner. Keep loop-affine resources on one backend. Process executors and worker initializers are for trusted application data, never for network pickle. Process handlers cannot directly receive host injections. A timed-out process may keep running; thread cleanup in the registry waits for actual worker exit, even beyond the deadline. Custom strategies own their cancellation semantics.
+Change imports to `fastinvoke`. Use `CommandRegistry.command`, `register`, `bind`, `before`, `after`, `describe` and `dispatch`; configure `ExecutionEngine` and `ExecutionStrategy` in Python. Shared engines and containers are borrowed: drain all registries before closing the shared owner. Keep loop-affine resources on one backend. Process executors and worker initializers are for trusted application data, never for network pickle. Process handlers cannot directly receive host injections. A timed-out process may keep running; thread cleanup in the registry waits for actual worker exit, even beyond the deadline. Custom strategies own their cancellation semantics.
 
 `DependencyContainer` works independently. Use registered types, optional names and `Annotated[T, Depends(...)]`. `validate` and `traverse` inspect the graph; `invocation` bounds the per-call cache. Conflicting markers, cycles and captive lifetimes are rejected. Only detach a successful invocation when its owner will call `aclose`. The transport must call `await response.run_background()` in `finally` and own uploads until then. Work is ordered and not durable. See `api/dependencies.md`, `api/commands.md` and `api/execution.md`.
 

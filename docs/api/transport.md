@@ -1,6 +1,6 @@
 # Transport and migration
 
-Change `from funcinvoke import ...` to `from fastinvoke import ...`. This distribution does not install a compatibility package. Replace `cmd`, `callback`, `error`, `payload` with `method`, `result_id`, `error_id`, `args` respectively. Input accepts either spelling per field but rejects duplicate aliases and extra envelope keys. `options` is optional JSON, not execution configuration. IDs are strict integers 0 through 4294967295. `args` is a string-keyed object or null. Use strings for integers that JavaScript cannot represent exactly. Apply byte and upload limits **before** decoding. Never deserialize pickle from a client.
+Use `from fastinvoke import ...`. This distribution does not install a compatibility package. Replace `cmd`, `callback`, `error`, `payload` with `method`, `result_id`, `error_id`, `args` respectively. Input accepts either spelling per field but rejects duplicate aliases and extra envelope keys. `options` is optional JSON, not execution configuration. IDs are strict integers 0 through 4294967295. `args` is a string-keyed object or null. Use strings for integers that JavaScript cannot represent exactly. Apply byte and upload limits **before** decoding. Never deserialize pickle from a client.
 
 ```python
 request = InvokeRequest.from_any(decoded)  # handle ValidationError here, without routing
