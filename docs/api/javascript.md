@@ -1,21 +1,18 @@
-# JavaScript and TypeScript adapter
+# JavaScript and TypeScript client
 
-The [reference adapter](../../examples/javascript/invoke.ts) is optional. It has no
-runtime package dependencies and does not change Python installation. From
-`examples/javascript`, use Node 24 for the examples and test runner:
+Build and install the [npm package](../../packages/fastinvoke/README.md) locally.
+It has no runtime dependencies and does not change Python installation. The shared
+`invoke` rejects with `TRANSPORT_NOT_CONFIGURED` until `setTransport(send)` is called.
+Use `createInvoker(send)` for independent channels. No transport is selected by default.
+
+Run the [JavaScript](../../examples/javascript/example.js) and
+[TypeScript](../../examples/javascript/example.ts) loopback examples with Node 24:
 
 ```sh
-npm ci --ignore-scripts
-npm test
-npm run example
+npm --prefix examples/javascript ci --ignore-scripts
+npm --prefix examples/javascript test
+npm --prefix examples/javascript run example
 ```
-
-`npm run build` compiles strict TypeScript to ES2022 modules under `dist/`.
-Import `dist/invoke.js` in a browser, WebView or server with native Error options,
-timers and AbortController. Keep its two sibling modules alongside it. In a TS
-project use the sources (`invoke.js` resolves to `invoke.ts` under NodeNext).
-[JavaScript](../../examples/javascript/example.js) and
-[TypeScript](../../examples/javascript/example.ts) both use local loopback hosts.
 
 ## Connect a transport
 
@@ -27,7 +24,7 @@ that returns an already decoded response per call:
 
 ```ts
 import { createInvoker, isResponse, DependencyError, InvokeError,
-  AdapterError, type InvokeRequest } from './invoke.js';
+  AdapterError, type InvokeRequest } from 'fastinvoke';
 
 declare function dispatch(req: InvokeRequest, signal: AbortSignal): Promise<unknown>;
 const invoke = createInvoker(async (request, reply, lifetime) => {

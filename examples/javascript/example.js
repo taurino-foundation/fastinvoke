@@ -4,7 +4,7 @@
  * let the adapter validate the reply route and reconstruct a catchable error.
  * Run both clients: npm --prefix examples/javascript run example
  */
-import { createInvoker, DependencyError } from "./dist/invoke.js";
+import { createInvoker, DependencyError } from "./dist/examples/javascript/invoke.js";
 
 // A loopback host; keep both routes tied to this request, not the response body.
 const invoke = createInvoker(({ method, result_id, error_id }, reply) => {

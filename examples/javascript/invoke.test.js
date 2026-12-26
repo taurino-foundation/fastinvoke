@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   createInvoker, isRequest, isResponse, isError, InvokeError, DependencyError,
   CommandValidationError, ExecutionError, LifecycleError, AdapterError,
-} from "./dist/invoke.js";
+} from "./dist/examples/javascript/invoke.js";
 
 const dep = { name: "DependencyError", code: "DEPENDENCY_ERROR", message: "Unavailable" };
 const group = (...errors) => ({ name: "AggregateError", code: "INTERNAL_ERROR", message: "Group", errors });

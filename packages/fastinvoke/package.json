@@ -1,0 +1,30 @@
+{
+  "name": "fastinvoke",
+  "version": "0.1.0-alpha.0",
+  "description": "Transport-neutral FastInvoke commands for JavaScript and TypeScript",
+  "license": "(MIT OR Apache-2.0)",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "LICENSE",
+    "LICENSE-MIT",
+    "LICENSE-APACHE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "prepack": "npm run build",
+    "test": "npm run build && tsc -p test/tsconfig.json && node --test test/client.test.mjs"
+  },
+  "devDependencies": {
+    "typescript": "7.1.2"
+  }
+}

@@ -71,6 +71,19 @@ The result is in cents. Try adding `"catalogue": {"pen": 1}` to `args`: validati
 
 > **Why `finally`?** A response can hold resources for deferred work. Drain it even if sending the reply fails, so those resources can be released.
 
+## JavaScript and TypeScript
+
+The [npm client](packages/fastinvoke/README.md) ships ES modules and TypeScript declarations.
+Bind a sender once with `setTransport(send)` or use `createInvoker(send)` per channel.
+No transport is preselected. Without a binding, `invoke` rejects with `TRANSPORT_NOT_CONFIGURED`.
+
+```js
+import { invoke } from "fastinvoke";
+
+// After the application has registered its sender:
+const cents = await invoke("price", { sku: "pen" });
+```
+
 ## Browser playground
 
 Explore **25 scenarios** in a local React interface. Edit JSON, inspect command schemas, upload a small file and compare the host and worker process IDs. The browser opens a local HTML file and talks directly to Python over WebSocket. No HTTP server or Node.js runtime is needed.

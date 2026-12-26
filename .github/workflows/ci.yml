@@ -13,6 +13,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: '0.13.0'
+      - run: npm ci --ignore-scripts && npm test && npm pack --dry-run
+        working-directory: packages/fastinvoke
+      - run: uv run --locked python -I packages/fastinvoke/test/python_contract.py
+        working-directory: .
       - run: npm ci --ignore-scripts
       - run: npm test
       - run: npm run example

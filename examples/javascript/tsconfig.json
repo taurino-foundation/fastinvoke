@@ -4,6 +4,7 @@
     "module": "NodeNext",
     "strict": true,
     "noEmitOnError": true,
+    "rootDir": "../..",
     "outDir": "dist",
     "types": []
   },
