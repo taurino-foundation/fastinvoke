@@ -13,13 +13,16 @@ Copyright (c) 2026 taurino-foundation
 SPDX-License-Identifier: MIT OR Apache-2.0
 """
 
+from __future__ import annotations
+
 import inspect
 from collections.abc import AsyncIterator, Awaitable, Callable, Iterable
 from functools import partial
-from typing import Annotated, Any, ParamSpec, TypeVar
+from typing import Annotated, Any, TypeVar
 
 import anyio
 from annotated_doc import Doc
+from typing_extensions import ParamSpec
 
 P = ParamSpec("P")
 T = TypeVar("T")

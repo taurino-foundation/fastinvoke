@@ -20,12 +20,12 @@ from __future__ import annotations
 
 import inspect
 from collections.abc import Callable
-from dataclasses import dataclass
 from functools import cached_property
 from typing import Annotated, Any, get_args, get_origin, get_type_hints
 
 from annotated_doc import Doc
 
+from .._dataclass import dataclass
 from ..exceptions import (
     DependencyCycleError,
     DependencyNotFoundError,

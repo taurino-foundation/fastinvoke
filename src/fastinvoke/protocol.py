@@ -25,12 +25,12 @@ import importlib
 import logging
 import math
 from collections.abc import Awaitable, Callable, Mapping
-from typing import TYPE_CHECKING, Annotated, Any, TypeAlias
+from typing import TYPE_CHECKING, Annotated, Any, Optional
 
 import msgpack
 from annotated_doc import Doc
 from pydantic import Field, PrivateAttr, StrictBool, StrictInt, StrictStr, conint
-from typing_extensions import Self
+from typing_extensions import Self, TypeAlias
 
 from ._compat import PYDANTIC_V2, CompatBaseModel, before_validator
 from .background import BackgroundTasks
@@ -99,9 +99,9 @@ class InvokeRequest(CompatBaseModel):
     result_id: Annotated[UInt32, Doc("Unsigned 32-bit ID for the successful result.")]
     error_id: Annotated[UInt32, Doc("Unsigned 32-bit ID for a command rejection.")]
     args: Annotated[
-        dict[str, Any] | None, Doc("Named JSON arguments, separate from injections.")
+        Optional[dict[str, Any]], Doc("Named JSON arguments, separate from injections.")
     ] = None
-    options: Annotated[Any | None, Doc("Optional transport-neutral command options.")] = None
+    options: Annotated[Optional[Any], Doc("Optional transport-neutral command options.")] = None
 
     @before_validator
     def _migrate_legacy_fields(cls, value: Any) -> Any:
@@ -132,7 +132,7 @@ class InvokeResponse(CompatBaseModel):
     ok: Annotated[StrictBool, Doc("Whether the command completed successfully.")]
     data: Annotated[Any, Doc("JSON-compatible result data or structured InvokeErrorData.")]
 
-    _pending: Callable[[], Awaitable[None]] | None = PrivateAttr(default=None)
+    _pending: Optional[Callable[[], Awaitable[None]]] = PrivateAttr(default=None)
 
     def attach_background(
         self,
@@ -178,10 +178,10 @@ class InvokeErrorData(CompatBaseModel):
     name: Annotated[StrictStr, Doc("Allowlisted JavaScript-compatible error class name.")]
     message: Annotated[StrictStr, Doc("Safe public English message; never a traceback.")]
     code: Annotated[StrictStr, Doc("Stable FastInvoke machine-readable error code.")]
-    details: Annotated[Any | None, Doc("Bounded JSON-safe details or null.")] = None
-    cause: Annotated[Any | None, Doc("Optional explicit JSON-safe cause or error data.")] = None
+    details: Annotated[Optional[Any], Doc("Bounded JSON-safe details or null.")] = None
+    cause: Annotated[Optional[Any], Doc("Optional explicit JSON-safe cause or error data.")] = None
     errors: Annotated[
-        list[InvokeErrorData] | None, Doc("Bounded independent errors, when aggregated.")
+        Optional[list[InvokeErrorData]], Doc("Bounded independent errors, when aggregated.")
     ] = None
 
     @before_validator

@@ -19,7 +19,7 @@ from __future__ import annotations
 import inspect
 from collections.abc import Awaitable, Callable, Mapping
 from functools import partial
-from typing import Annotated, Any, Generic, Protocol, TypeVar, runtime_checkable
+from typing import Annotated, Any, Generic, Protocol, TypeVar, Union, runtime_checkable
 
 import anyio
 from annotated_doc import Doc
@@ -33,7 +33,7 @@ from ..exceptions import (
 
 T = TypeVar("T")
 T_co = TypeVar("T_co", covariant=True)
-Factory = Callable[..., T | Awaitable[T]]
+Factory = Callable[..., Union[T, Awaitable[T]]]
 _UNSET = object()
 
 

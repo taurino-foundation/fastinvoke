@@ -15,6 +15,8 @@ Copyright (c) 2026 taurino-foundation
 SPDX-License-Identifier: MIT OR Apache-2.0
 """
 
+from __future__ import annotations
+
 import pickle
 from collections.abc import Callable
 from dataclasses import dataclass

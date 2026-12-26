@@ -16,11 +16,11 @@ SPDX-License-Identifier: MIT OR Apache-2.0
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import dataclass, field
 from typing import Annotated, BinaryIO
 
 from annotated_doc import Doc
 
+from ._dataclass import dataclass
 from .concurrency import run_in_threadpool
 from .exceptions import CommandErrorCode as Code
 from .exceptions import CommandException
@@ -38,21 +38,28 @@ class File:
             raise ValueError("max_bytes must be greater than zero")
 
 
-@dataclass(slots=True, eq=False)
+@dataclass(slots=True, eq=False, init=False)
 class UploadFile:
     """Wrap a seekable binary stream; async methods offload blocking I/O."""
 
     file: Annotated[BinaryIO, Doc("Open binary stream supplied by the transport.")]
-    filename: Annotated[str | None, Doc("Untrusted original filename.")] = field(
-        default=None, kw_only=True
-    )
-    content_type: Annotated[str | None, Doc("Unverified media type.")] = field(
-        default=None, kw_only=True
-    )
-    size: Annotated[int, Doc("Expected byte count.")] = field(kw_only=True)
+    filename: Annotated[str | None, Doc("Untrusted original filename.")]
+    content_type: Annotated[str | None, Doc("Unverified media type.")]
+    size: Annotated[int, Doc("Expected byte count.")]
 
-    def __post_init__(self) -> None:
-        """Reject invalid declared lengths."""
+    def __init__(
+        self,
+        file: BinaryIO,
+        *,
+        filename: str | None = None,
+        content_type: str | None = None,
+        size: int,
+    ) -> None:
+        """Keep metadata keyword-only even on Python 3.9."""
+        self.file = file
+        self.filename = filename
+        self.content_type = content_type
+        self.size = size
         if type(self.size) is not int or self.size < 0:
             raise ValueError("File size must be a non-negative integer")
 

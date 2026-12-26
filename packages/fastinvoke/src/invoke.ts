@@ -6,6 +6,13 @@ export { isRequest, isResponse, type JsonObject, type JsonValue, type InvokeRequ
   type InvokeResponse, type InvokeErrorData } from "./wire.js";
 export { isError, InvokeError, DependencyError, CommandValidationError, ExecutionError, LifecycleError } from "./errors.js";
 
+// Arguments have already passed bounded JSON validation. Preserve -0 and own __proto__ keys.
+function copyArgs(value: JsonValue): JsonValue {
+  if (value === null || typeof value !== "object") return value;
+  if (Array.isArray(value)) return value.map(copyArgs);
+  return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, copyArgs(v)]));
+}
+
 const messages = {
   TRANSPORT_NOT_CONFIGURED: "No transport configured. Call setTransport(send) first.",
   PROTOCOL_ERROR: "Invalid command response.",
@@ -73,7 +80,7 @@ export function makeInvoker(channel: () => Send | undefined, observe?: Observer,
       throw new RangeError("Invalid timeoutMs.");
     }
     if (next >= 0xffffffff) throw new AdapterError("ID_EXHAUSTED");
-    const contract = commands && Object.hasOwn(commands, method) ? commands[method] : undefined;
+    const contract = commands && Object.prototype.hasOwnProperty.call(commands, method) ? commands[method] : undefined;
     if (commands && (!contract?.response || (!contract.args && args !== null))) {
       throw new RequestValidationError(method, "args");
     }
@@ -83,6 +90,9 @@ export function makeInvoker(channel: () => Send | undefined, observe?: Observer,
     if (!isRequest(request)) throw new TypeError("Invalid command request.");
     next += 2;
     return new Promise<unknown>((resolve, reject) => {
+      if (typeof AbortController === "undefined") {
+        throw new Error("AbortController is required. On Node 14 use --experimental-abortcontroller.");
+      }
       const lifetime = new AbortController();
       const abort = () => fail(new AdapterError("ABORTED"));
       const timer = setTimeout(() => fail(new AdapterError("TIMEOUT")), timeoutMs);
@@ -139,7 +149,7 @@ export function makeInvoker(channel: () => Send | undefined, observe?: Observer,
         } catch { disconnected(); }
       }
       if (!contract?.args) return transmit(request);
-      void checked(contract.args, structuredClone(args), method, "args").then(value => {
+      void checked(contract.args, copyArgs(args), method, "args").then(value => {
         try {
           const frame = Object.freeze({ ...request, args: value });
           if (isRequest(frame)) return transmit(frame);

@@ -63,7 +63,7 @@ export function isRequest(v: unknown): v is InvokeRequest {
 }
 
 export function structured(v: unknown): v is Record<string, unknown> {
-  return record(v) && ["name", "message", "code", "errors"].some(k => Object.hasOwn(v, k));
+  return record(v) && ["name", "message", "code", "errors"].some(k => Object.prototype.hasOwnProperty.call(v, k));
 }
 
 export function diagnostic(v: unknown, depth = 0): v is InvokeErrorData {
@@ -77,6 +77,6 @@ export function diagnostic(v: unknown, depth = 0): v is InvokeErrorData {
 }
 
 export function isResponse(v: unknown): v is InvokeResponse {
-  if (!record(v) || !json(v) || Object.keys(v).length !== 2 || !Object.hasOwn(v, "data")) return false;
+  if (!record(v) || !json(v) || Object.keys(v).length !== 2 || !Object.prototype.hasOwnProperty.call(v, "data")) return false;
   return v.ok === true || (v.ok === false && json(v.data, true) && diagnostic(v.data));
 }

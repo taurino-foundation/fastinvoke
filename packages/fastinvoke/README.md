@@ -6,8 +6,12 @@ calls, not connections. Importing it performs no I/O. There is no built-in trans
 ## Install a local build
 
 In `packages/fastinvoke`, run `npm ci`, `npm test` and `npm pack`. From your application,
-run `npm install /path/to/fastinvoke-0.1.0-alpha.1.tgz`. Use a modern ESM environment with
-structuredClone, AbortController, timers, AggregateError and Error options. Development uses Node 24.
+run `npm install /path/to/fastinvoke-0.1.0-alpha.2.tgz`. Use a modern ESM environment with
+AbortController and timers. Build and run the full development suite with Node 24.
+The packed ES2020 modules are also smoke-tested on Node 14, 16, 18, 20, 22 and 26.
+On legacy Node 14 use `node --experimental-abortcontroller app.mjs` (tested on 14.21.3).
+Missing native AggregateError uses an InvokeError carrying the member errors. These
+legacy compatibility checks do not imply that old runtimes receive security fixes.
 
 ## JavaScript
 

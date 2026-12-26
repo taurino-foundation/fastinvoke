@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="CHANGELOG.md"><img alt="Status: alpha" src="https://img.shields.io/badge/status-alpha-ffce73?style=flat-square&amp;labelColor=18232D"></a>
-  <a href="#compatibility"><img alt="Python 3.10–3.14" src="https://img.shields.io/badge/python-3.10%20%E2%80%93%203.14-64f6c2?style=flat-square&amp;labelColor=18232D"></a>
+  <a href="#compatibility"><img alt="Python 3.9–3.14" src="https://img.shields.io/badge/python-3.9%20%E2%80%93%203.14-64f6c2?style=flat-square&amp;labelColor=18232D"></a>
   <a href="#compatibility"><img alt="Pydantic v1 or v2" src="https://img.shields.io/badge/pydantic-v1%20%7C%20v2-72d9ff?style=flat-square&amp;labelColor=18232D"></a>
   <a href="#license"><img alt="License: MIT OR Apache-2.0" src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-64f6c2?style=flat-square&amp;labelColor=18232D"></a>
 </p>
@@ -125,8 +125,17 @@ Use Python 3.11–3.14. Select **Alle testen** (Run all) in the German interface
 
 | Python | Pydantic |
 | :--- | :--- |
+| 3.9 (legacy) | 1.10.21, 1.10.27, 2.12.0, 2.13.5 in CI |
 | 3.10–3.13 | v1 or v2 |
 | 3.14 | v2 only |
+
+Python and JavaScript are tested independently. On Python 3.9 use `typing.Optional` and
+`typing.Union` in runtime-inspected handler annotations. The interactive playground still
+requires Python 3.11 or newer.
+
+The npm client is built on Node.js 24 and runtime-tested on Node.js 14, 16, 18, 20, 22,
+24 and 26. Node 14 needs `--experimental-abortcontroller`. Legacy checks are for existing
+applications; use a maintained runtime for new deployments. See the [CI matrix](.github/workflows/ci.yml).
 
 Install one Pydantic major per environment. See [package metadata](pyproject.toml) for exact version constraints. The host chooses the async backend. Trio and uvloop are optional extras where supported.
 

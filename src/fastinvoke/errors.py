@@ -15,7 +15,7 @@ SPDX-License-Identifier: MIT OR Apache-2.0
 
 import logging
 from collections.abc import Callable
-from typing import Any
+from typing import Any, Union
 
 from .concurrency import invoke
 from .exceptions import (
@@ -28,7 +28,7 @@ from .exceptions import (
 from .protocol import InvokeErrorData, InvokeResponse
 
 log = logging.getLogger("fastinvoke")
-Mapper = Callable[[Any], CommandException | InvokeErrorData]
+Mapper = Callable[[Any], Union[CommandException, InvokeErrorData]]
 
 
 async def failure(error: Exception, mappers: dict[type[Exception], Mapper]) -> InvokeResponse:

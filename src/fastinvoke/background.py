@@ -13,11 +13,14 @@ Copyright (c) 2026 taurino-foundation
 SPDX-License-Identifier: MIT OR Apache-2.0
 """
 
+from __future__ import annotations
+
 from collections.abc import Callable, Sequence
 from functools import partial
-from typing import Annotated, Any, ParamSpec
+from typing import Annotated, Any
 
 from annotated_doc import Doc
+from typing_extensions import ParamSpec
 
 from .concurrency import invoke
 

@@ -51,18 +51,25 @@ export function reconstruct(data: InvokeErrorData): Error {
   const options = cause == null ? undefined : {
     cause: diagnostic(cause) ? reconstruct(cause) : cause,
   };
+  // Older runtimes silently ignore ErrorOptions.cause.
   const metadata = { code, details: data.details ?? null };
+  function decorate(error: Error): Error {
+    if (options && !("cause" in error)) Object.defineProperty(error, "cause", {
+      value: options.cause, writable: true, configurable: true,
+    });
+    return Object.assign(error, metadata);
+  }
   if (name === "AggregateError" && code === "INTERNAL_ERROR" && errors) {
     const members = errors.map(reconstruct);
     return typeof AggregateError === "function"
-      ? Object.assign(new AggregateError(members, message, options), metadata)
-      : Object.assign(new InvokeError(data, options), { errors: members });
+      ? decorate(new AggregateError(members, message, options))
+      : Object.assign(decorate(new InvokeError(data, options)), { errors: members });
   }
   if ((name === "CommandError" && code === "FILE_TOO_LARGE") || (name === "RangeError" && code === "RANGE_ERROR")) {
-    return Object.assign(new RangeError(message, options), metadata);
+    return decorate(new RangeError(message, options));
   }
-  if (name === "TypeError" && code === "TYPE_ERROR") return Object.assign(new TypeError(message, options), metadata);
+  if (name === "TypeError" && code === "TYPE_ERROR") return decorate(new TypeError(message, options));
   const Type = classes.get(name)?.get(code);
-  if (Type) return new Type(data, options);
+  if (Type) return decorate(new Type(data, options));
   return new InvokeError({ name: "InvokeError", code: "UNKNOWN_COMMAND_ERROR", message: "Command failed." });
 }

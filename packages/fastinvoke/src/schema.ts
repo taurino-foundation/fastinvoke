@@ -63,7 +63,7 @@ export const schema = {
       if (!object(x)) return path;
       for (const [key, field] of entries) {
         const child = `${path}.${key}`;
-        if (!Object.hasOwn(x, key)) {
+        if (!Object.prototype.hasOwnProperty.call(x, key)) {
           if ("optional" in field && field.optional === true) continue;
           return child;
         }

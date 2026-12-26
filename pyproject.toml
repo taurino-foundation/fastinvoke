@@ -5,13 +5,14 @@ description = "A typed, transport-neutral command and dependency engine."
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE", "LICENSE-MIT", "LICENSE-APACHE"]
-requires-python = ">=3.10,<3.15"
+requires-python = ">=3.9,<3.15"
 keywords = ["command-execution", "dependency-injection", "async", "transport-neutral"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
@@ -55,7 +56,7 @@ module-name = "fastinvoke"
 module-root = "src"
 
 [tool.ruff]
-target-version = "py310"
+target-version = "py39"
 line-length = 100
 src = ["src", "tests", "scripts"]
 
@@ -65,6 +66,8 @@ ignore = ["E501"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**/*.py" = ["S101"]
+# Pydantic evaluates field annotations at runtime on Python 3.9.
+"src/fastinvoke/protocol.py" = ["UP045"]
 
 [tool.ruff.format]
 quote-style = "double"
@@ -73,7 +76,7 @@ line-ending = "lf"
 
 [tool.pyright]
 include = ["src", "tests"]
-pythonVersion = "3.10"
+pythonVersion = "3.9"
 typeCheckingMode = "standard"
 reportMissingImports = "error"
 

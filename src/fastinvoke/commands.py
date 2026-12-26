@@ -20,12 +20,13 @@ from __future__ import annotations
 import inspect
 from collections.abc import Callable, Mapping
 from copy import deepcopy
-from dataclasses import asdict, dataclass
+from dataclasses import asdict
 from typing import Annotated, Any, Literal, TypeVar, get_args, get_origin, get_type_hints
 
 from annotated_doc import Doc
 
 from ._compat import CompatBaseModel, _input_names, _payload_model, _payload_schema
+from ._dataclass import dataclass
 from .background import BackgroundTasks
 from .concurrency import run_in_threadpool
 from .datastructures import File, FileParameter, UploadFile, _bind_files

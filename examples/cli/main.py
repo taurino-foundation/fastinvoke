@@ -11,7 +11,7 @@ and a nonzero exit status without exposing the original validation exception.
 
 import argparse
 import json
-from typing import Annotated
+from typing import Annotated, Union
 
 import anyio
 from pydantic import Field
@@ -19,7 +19,7 @@ from pydantic import Field
 from fastinvoke import CommandException, compile_command
 
 
-def duration(minutes: Annotated[int, Field(ge=0, le=1440)]) -> dict[str, int | str]:
+def duration(minutes: Annotated[int, Field(ge=0, le=1440)]) -> dict[str, Union[int, str]]:
     hours, leftover = divmod(minutes, 60)
     return {"minutes": minutes, "display": f"{hours}h {leftover:02d}m"}
 

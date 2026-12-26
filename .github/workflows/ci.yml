@@ -16,13 +16,41 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           version: '0.13.0'
-      - run: npm ci --ignore-scripts && npm test && npm pack --dry-run
+      - run: npm ci --ignore-scripts && npm test && npm pack
         working-directory: packages/fastinvoke
       - run: uv run --locked python -I packages/fastinvoke/test/python_contract.py
         working-directory: .
       - run: npm ci --ignore-scripts
       - run: npm test
       - run: npm run example
+      - uses: actions/upload-artifact@v4
+        with:
+          name: client-package
+          path: packages/fastinvoke/fastinvoke-*.tgz
+          if-no-files-found: error
+  node-runtime:
+    needs: javascript
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['14', '16', '18', '20', '22', '24', '26']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: client-package
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Exercise the packed ESM client without installing build tools
+        run: |
+          mkdir -p consumer/node_modules/fastinvoke
+          tar -xzf fastinvoke-*.tgz -C consumer/node_modules/fastinvoke --strip-components=1
+          cp packages/fastinvoke/test/runtime.mjs consumer/
+          flags=()
+          if [[ '${{ matrix.node }}' == '14' ]]; then flags+=(--experimental-abortcontroller); fi
+          node "${flags[@]}" consumer/runtime.mjs '${{ matrix.node }}'
   quality:
     runs-on: ubuntu-latest
     steps:
@@ -48,10 +76,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python: ['3.10', '3.11', '3.12', '3.13', '3.14']
+        python: ['3.9', '3.10', '3.11', '3.12', '3.13', '3.14']
         os: [windows-latest, ubuntu-latest]
         pydantic: ['1.10.21', '1.10.27', '2.12.0', '2.14.4']
+        include:
+          - {python: '3.9', os: windows-latest, pydantic: '2.13.5'}
+          - {python: '3.9', os: ubuntu-latest, pydantic: '2.13.5'}
         exclude:
+          - {python: '3.9', pydantic: '2.14.4'}
           - {python: '3.14', pydantic: '1.10.21'}
           - {python: '3.14', pydantic: '1.10.27'}
     runs-on: ${{ matrix.os }}
@@ -66,5 +98,5 @@ jobs:
           uv venv --python '${{ matrix.python }}'
           uv pip install -e '.[trio,uvloop]' --group test 'pydantic==${{ matrix.pydantic }}'
           uv pip check
-          uv run --no-sync --python '${{ matrix.python }}' python -c "import pydantic,importlib.util; print(pydantic.VERSION); assert pydantic.VERSION[0]=='${{ matrix.pydantic }}'[0]; assert pydantic.VERSION[0]=='2' or not importlib.util.find_spec('pydantic_core')"
+          uv run --no-sync --python '${{ matrix.python }}' python -I -c "import pydantic,importlib.util; print(pydantic.VERSION); assert pydantic.VERSION=='${{ matrix.pydantic }}'; assert pydantic.VERSION[0]=='2' or not importlib.util.find_spec('pydantic_core')"
           uv run --no-sync --python '${{ matrix.python }}' pytest -v

@@ -4,7 +4,7 @@ import json
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any, Literal, Optional
 
 import pytest
 from annotated_doc import Doc
@@ -39,7 +39,7 @@ def example(
     tasks: BackgroundTasks,
     db: Annotated[str, Doc("Private connection."), Depends("primary")],
     user_id: Annotated[int, Field(gt=0), Doc("Public identifier.")],
-    optional: str | None,
+    optional: Optional[str],
     items: list[Item],
     mode: Literal["fast"] = "fast",
 ) -> list[Item]:
@@ -118,7 +118,9 @@ def test_lossy_results(value: Any) -> None:
 
 @pytest.mark.asyncio
 async def test_forward_reference_and_nested_values() -> None:
-    async def lookup(record: "Item", pairs: list[tuple[int, str]], note: str | None = None) -> None:
+    async def lookup(
+        record: "Item", pairs: list[tuple[int, str]], note: Optional[str] = None
+    ) -> None:
         pass
 
     cmd = compile_command(lookup)
