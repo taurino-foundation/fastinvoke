@@ -4,7 +4,7 @@
  * let the adapter validate the reply route and reconstruct a catchable error.
  * Run both clients: npm --prefix examples/javascript run example
  */
-import { createInvoker, DependencyError } from "./dist/examples/javascript/invoke.js";
+import { createInvoker, DependencyError, schema } from "./dist/examples/javascript/invoke.js";
 
 // A loopback host; keep both routes tied to this request, not the response body.
 const invoke = createInvoker(({ method, result_id, error_id }, reply) => {
@@ -14,7 +14,9 @@ const invoke = createInvoker(({ method, result_id, error_id }, reply) => {
   } });
 });
 
-console.log(await invoke("find_users", { limit: 20 }));
+console.log(await invoke("find_users", { limit: 20 }, {
+  response: schema.array(schema.object({ id: schema.number(), name: schema.string() })),
+}));
 await invoke("offline").catch(error => {
   if (!(error instanceof DependencyError)) throw error;
   console.log(error.code);

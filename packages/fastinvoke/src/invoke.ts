@@ -1,3 +1,5 @@
+import { checked, RequestValidationError, ResponseValidationError, type Validator } from "./schema.js";
+import type { ContractInvoker, Definitions, ValidatedInvoke } from "./contracts.js";
 import { isRequest, isResponse, type JsonObject, type JsonValue, type InvokeRequest } from "./wire.js";
 import { reconstruct } from "./errors.js";
 export { isRequest, isResponse, type JsonObject, type JsonValue, type InvokeRequest,
@@ -12,10 +14,10 @@ const messages = {
   ABORTED: "Command aborted.",
   ID_EXHAUSTED: "No more callback IDs available.",
 };
-export type LocalCode = keyof typeof messages;
+export type LocalCode = keyof typeof messages | RequestValidationError["code"] | ResponseValidationError["code"];
 export class AdapterError extends Error {
   readonly code: LocalCode;
-  constructor(code: LocalCode) {
+  constructor(code: keyof typeof messages) {
     super(messages[code]);
     this.name = "AdapterError";
     this.code = code;
@@ -25,6 +27,7 @@ export type Reply = (id: unknown, response: unknown) => void;
 export type Send = (request: Readonly<InvokeRequest>, reply: Reply, lifetime: AbortSignal) => void | Promise<void>;
 export type Observer = (code: LocalCode | "COMMAND_ERROR") => void | Promise<void>;
 export interface CallOptions {
+  validate?: (value: unknown) => boolean;
   options?: JsonValue;
   signal?: AbortSignal;
   timeoutMs?: number;
@@ -32,7 +35,8 @@ export interface CallOptions {
 
 /** One command map per channel. Distribute tuples so method and payload stay correlated. */
 export type Invoker<Commands = never> = [Commands] extends [never]
-  ? <Result = JsonValue>(method: string, args?: JsonObject | null, settings?: CallOptions) => Promise<Result>
+  ? ValidatedInvoke & (<Result = JsonValue>(method: string, args?: JsonObject | null,
+      settings?: CallOptions & { response?: never }) => Promise<Result>)
   : <Call extends Calls<Commands>>(...call: Call) => Promise<
       Commands[Call[0]] extends { result: infer R } ? R : never
     >;
@@ -40,23 +44,28 @@ export type Invoker<Commands = never> = [Commands] extends [never]
 type Calls<C> = {
   [K in keyof C & string]: C[K] extends { args: infer A; result: unknown }
     ? [A] extends [null]
-      ? [method: K, args?: null, settings?: CallOptions]
-      : [method: K, args: A, settings?: CallOptions]
+      ? [method: K, args?: null, settings?: CallOptions & { response?: never }]
+      : [method: K, args: A, settings?: CallOptions & { response?: never }]
     : never
 }[keyof C & string];
 
 /** Create a dedicated ID sequence for one logical channel. */
+export function createInvoker<const C extends Definitions>(send: Send, config: { commands: C; observe?: Observer }): ContractInvoker<C>;
 export function createInvoker<Commands = never>(send: Send, observe?: Observer): Invoker<Commands>;
-export function createInvoker(send: Send, observe?: Observer): unknown {
+export function createInvoker(send: Send, config?: Observer | { commands: Definitions; observe?: Observer }): unknown {
   if (typeof send !== "function") throw new TypeError("Expected a send function.");
-  return makeInvoker(() => send, observe);
+  if (typeof config === "object" && config !== null) {
+    if (!config.commands) throw new TypeError("Expected command definitions.");
+    return makeInvoker(() => send, config.observe, config.commands);
+  }
+  return makeInvoker(() => send, config);
 }
 
 /** @internal Resolve once per call, before reading any caller-controlled options. */
-export function makeInvoker(channel: () => Send | undefined, observe?: Observer) {
+export function makeInvoker(channel: () => Send | undefined, observe?: Observer, commands?: Definitions) {
   let next = 1;
   return async function invoke(method: string, args: JsonObject | null = null,
-    settings: CallOptions = {}): Promise<JsonValue> {
+    settings: CallOptions & { response?: Validator } = {}): Promise<unknown> {
     const send = channel();
     if (!send) throw new AdapterError("TRANSPORT_NOT_CONFIGURED");
     const { options = null, signal, timeoutMs = 30_000 } = settings;
@@ -64,10 +73,16 @@ export function makeInvoker(channel: () => Send | undefined, observe?: Observer)
       throw new RangeError("Invalid timeoutMs.");
     }
     if (next >= 0xffffffff) throw new AdapterError("ID_EXHAUSTED");
+    const contract = commands && Object.hasOwn(commands, method) ? commands[method] : undefined;
+    if (commands && (!contract?.response || (!contract.args && args !== null))) {
+      throw new RequestValidationError(method, "args");
+    }
+    const rule = contract ? contract.response : settings.response;
+    const validate = settings.validate;
     const request = Object.freeze({ method, args, options, result_id: next, error_id: next + 1 });
     if (!isRequest(request)) throw new TypeError("Invalid command request.");
     next += 2;
-    return new Promise<JsonValue>((resolve, reject) => {
+    return new Promise<unknown>((resolve, reject) => {
       const lifetime = new AbortController();
       const abort = () => fail(new AdapterError("ABORTED"));
       const timer = setTimeout(() => fail(new AdapterError("TIMEOUT")), timeoutMs);
@@ -80,21 +95,32 @@ export function makeInvoker(channel: () => Send | undefined, observe?: Observer)
         if (lifetime.signal.aborted) return;
         cleanup();
         reject(error);
-        const code = error instanceof AdapterError ? error.code : "COMMAND_ERROR";
+        const code = (error instanceof AdapterError || error instanceof RequestValidationError ||
+          error instanceof ResponseValidationError) ? error.code : "COMMAND_ERROR";
         if (observe) void Promise.resolve().then(() => observe(code)).catch(() => {
           console.warn("FastInvoke error observer failed.");
         });
       }
-      function reply(id: unknown, raw: unknown) {
+      let received = false;
+      function finish(value: unknown) {
         if (lifetime.signal.aborted) return;
+        try {
+          if (validate !== undefined && validate(value) !== true) throw new TypeError();
+        } catch { return fail(new ResponseValidationError(method, "data")); }
+        cleanup();
+        resolve(value);
+      }
+      function reply(id: unknown, raw: unknown) {
+        if (received || lifetime.signal.aborted) return;
+        received = true;
         try {
           if (typeof raw === "string" && raw.length > 4_194_304) throw new RangeError();
           const response: unknown = typeof raw === "string" ? JSON.parse(raw) : raw;
           if (!isResponse(response) || id !== (response.ok ? request.result_id : request.error_id)) {
             fail(new AdapterError("PROTOCOL_ERROR"));
           } else if (response.ok) {
-            cleanup();
-            resolve(response.data);
+            if (rule === undefined) finish(response.data);
+            else void checked(rule, response.data, method, "data").then(finish, fail);
           } else {
             fail(reconstruct(response.data));
           }
@@ -104,13 +130,22 @@ export function makeInvoker(channel: () => Send | undefined, observe?: Observer)
       }
       if (signal?.aborted) return abort();
       signal?.addEventListener("abort", abort, { once: true });
-      const disconnected = () => fail(new AdapterError("TRANSPORT_ERROR"));
-      try {
-        // hier benuze das transport
-        void Promise.resolve(send(request, reply, lifetime.signal)).catch(disconnected);
-      } catch {
-        disconnected();
+      function transmit(frame: Readonly<InvokeRequest>) {
+        if (lifetime.signal.aborted) return;
+        const disconnected = () => { if (!received) fail(new AdapterError("TRANSPORT_ERROR")); };
+        try {
+          // hier benuze das transport
+          void Promise.resolve(send!(frame, reply, lifetime.signal)).catch(disconnected);
+        } catch { disconnected(); }
       }
+      if (!contract?.args) return transmit(request);
+      void checked(contract.args, structuredClone(args), method, "args").then(value => {
+        try {
+          const frame = Object.freeze({ ...request, args: value });
+          if (isRequest(frame)) return transmit(frame);
+        } catch { /* Invalid transformed arguments are local failures. */ }
+        fail(new RequestValidationError(method, "args"));
+      }, fail);
     });
   };
 }

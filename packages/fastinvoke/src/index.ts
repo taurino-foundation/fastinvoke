@@ -21,3 +21,7 @@ export function setTransport(send: Send): () => void {
 
 /** Invoke through the current channel. The ID sequence survives rebinding. */
 export const invoke: Invoker = makeInvoker(() => current) as Invoker;
+export { schema, RequestValidationError, ResponseValidationError } from "./schema.js";
+export type { Schema, Infer, Validator, StandardValidator } from "./schema.js";
+export { defineCommands } from "./contracts.js";
+export type { CommandMap, ContractInvoker, Definitions } from "./contracts.js";

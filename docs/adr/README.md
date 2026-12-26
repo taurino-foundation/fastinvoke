@@ -14,6 +14,7 @@ see the [project guide](../../README.md) and [cookbook](../../examples/README.md
 | [0007](0007-separate-worker-serialization.md) | Keep process serialization private to trusted workers | Adopted in code |
 | [0008](0008-keep-correlation-in-adapters.md) | Keep response correlation in transport adapters | Adopted in code |
 | [0009](0009-keep-npm-client-transport-neutral.md) | Keep the npm client independent of transport selection | Accepted |
+| [0010](0010-validate-client-data.md) | Validate application data in the shared JavaScript client | Accepted |
 
 ADR 0001 is the original record. ADRs 0003–0008 describe behavior already present at
 `44d3ded5e487e56c9d6773f5fa4a0851a5a0bac3`. **Adopted in code** identifies a retrospective
@@ -31,7 +32,7 @@ experiments and routine fixes that restore an existing contract.
 
 1. Search this table for related decisions. Copy the [template](template.md) into this
    directory. Use the next unused four-digit number and a lowercase action phrase with
-   hyphens, for example `0010-define-stream-completion.md`. Never reuse a number.
+   hyphens, for example `0011-define-stream-completion.md`. Never reuse a number.
 2. Write in English. Explain one choice, the constraints, the strongest alternative and
    the cost of the chosen approach. Include an observable check and links to evidence.
 3. Add a **Proposed** row and link the record in the pull request. Any contributor can

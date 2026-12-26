@@ -10,6 +10,6 @@ const call = createInvoker(async (request, reply) => {
   reply(response.ok ? request.result_id : request.error_id, response);
 });
 try {
-  assert.equal(await call('double', {value:21}), 42);
+  assert.equal(await call('double', {value:21}, {response:Number}), 42);
   await assert.rejects(call('double', {value:'bad'}), CommandValidationError);
 } finally { lines.close(); }

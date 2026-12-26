@@ -14,6 +14,14 @@ npm --prefix examples/javascript test
 npm --prefix examples/javascript run example
 ```
 
+## Validate application data
+
+Use `invoke('price', { sku: 'pen' }, { response: Number })` for strict numeric data.
+For argument and response validation use `createInvoker(send, { commands })` with
+[shared JS and TS schemas](../../packages/fastinvoke/README.md#runtime-checks-for-javascript-and-typescript).
+Local validation errors are distinct from Python command failures. A type argument alone
+is not a runtime check.
+
 ## Connect a transport
 
 `createInvoker(send, observe?)` returns `invoke(method, args?, callOptions?)`.

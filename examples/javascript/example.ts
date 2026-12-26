@@ -4,7 +4,7 @@
  * does not guarantee an array result, so check the application payload too.
  * Run both clients: npm --prefix examples/javascript run example
  */
-import { createInvoker, DependencyError, isResponse, type Send } from "./invoke.js";
+import { createInvoker, defineCommands, schema, DependencyError, isResponse, type Send } from "./invoke.js";
 
 const send: Send = (request, reply) => {
   const response: unknown = JSON.parse(`{"ok":false,"data":{
@@ -13,9 +13,15 @@ const send: Send = (request, reply) => {
   reply(response.ok ? request.result_id : request.error_id, response);
 };
 
+const commands = defineCommands({
+  find_users: {
+    args: schema.object({ limit: schema.number() }),
+    response: schema.array(schema.object({ id: schema.number(), name: schema.string() })),
+  },
+});
+const invoke = createInvoker(send, { commands });
 try {
-  const result = await createInvoker(send)("find_users", { limit: 20 });
-  if (!Array.isArray(result)) throw new TypeError("Expected an array.");
+  const result = await invoke("find_users", { limit: 20 });
   console.log(result.length);
 } catch (error: unknown) {
   if (error instanceof DependencyError) console.log(error.code);
