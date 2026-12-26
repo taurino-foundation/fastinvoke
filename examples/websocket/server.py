@@ -1,4 +1,4 @@
-"""Local FastInvoke lab. No HTTP routes; only a loopback WebSocket."""
+"""Serve the local React lab over loopback WebSockets. A registry per tab isolates injected session state; dispatch validates calls and run_background keeps resources alive until post-send tasks finish. See README.md for startup."""
 
 import asyncio
 import base64

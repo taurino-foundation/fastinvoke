@@ -1,4 +1,11 @@
-"""Inject a trusted named value into a command."""
+"""Choose a read replica in trusted application configuration.
+
+Run: uv run python examples/dependency_injection/named.py
+
+register_singleton keeps the host's label available across calls. A named
+Depends marker distinguishes this reader from other services of the same type.
+No database is contacted: the command returns a label to make binding visible.
+The caller supplies neither a service name nor a live connection."""
 
 from typing import Annotated
 

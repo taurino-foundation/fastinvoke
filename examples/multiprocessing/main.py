@@ -1,4 +1,12 @@
-"""Run from the project root: python examples/multiprocessing/main.py."""
+"""Offload a sum-of-squares calculation to a separate Python process.
+
+Run: uv run python examples/multiprocessing/main.py
+
+ExecutionEngine.run is useful when a trusted batch job needs a worker but no
+request envelope. PROCESS isolates CPU work from the host loop. A module-level
+function and the main guard let spawned workers import the code safely. Compare
+the printed process IDs; a small example does not demonstrate a speedup.
+The host closes its engine in finally to release the pool on failure too."""
 
 import os
 from typing import Annotated

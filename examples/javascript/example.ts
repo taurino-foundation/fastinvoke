@@ -1,3 +1,9 @@
+/**
+ * Treat a decoded loopback response as unknown until isResponse verifies its
+ * envelope. Send links the response to the right callback ID. A typed Promise
+ * does not guarantee an array result, so check the application payload too.
+ * Run both clients: npm --prefix examples/javascript run example
+ */
 import { createInvoker, DependencyError, isResponse, type Send } from "./invoke.js";
 
 const send: Send = (request, reply) => {

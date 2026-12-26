@@ -1,4 +1,11 @@
-"""Run an end-to-end command without a transport server."""
+"""Dispatch your first typed command without a server.
+
+Run: uv run python examples/basic/ping.py
+
+The decorator makes ping available by name. InvokeRequest separates its count
+from the two reply IDs a transport would use. dispatch validates arguments and
+returns the same response envelope a real host would send. Draining in finally
+keeps the host correct even if the command later adds background work."""
 
 import anyio
 

@@ -1,3 +1,9 @@
+/**
+ * Use createInvoker to turn a callback transport into a Promise. The in-memory
+ * sender returns an empty user list and then a dependency failure. Separate IDs
+ * let the adapter validate the reply route and reconstruct a catchable error.
+ * Run both clients: npm --prefix examples/javascript run example
+ */
 import { createInvoker, DependencyError } from "./dist/invoke.js";
 
 // A loopback host; keep both routes tied to this request, not the response body.
