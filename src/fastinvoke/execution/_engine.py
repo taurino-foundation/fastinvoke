@@ -1,4 +1,22 @@
-"""Bounded host scheduling and explicit worker pool ownership."""
+"""Schedule bounded work on the host loop, in threads or in processes.
+
+ExecutionEngine validates the selected policy and resolves AUTO to ASYNC or THREAD.
+Per-mode semaphores reject excess outstanding work without waiting. Async handlers and
+custom strategies also use AnyIO capacity limiters. Submitted executor jobs retain
+admission until completion, even if the caller stops waiting.
+
+An AnyIO deadline covers dispatch. Cancellation signals a cooperative thread through a
+context-local event read by cancellation_requested. With join_thread enabled, the host
+waits for a running thread before releasing its arguments. A timeout does not forcibly
+stop running worker code.
+
+The engine creates its own process pool lazily and uses the private worker codec for
+process calls. Shutdown joins owned executors but leaves borrowed pools to their caller.
+aclose offloads the blocking shutdown under a cancellation shield.
+
+Copyright (c) 2026 taurino-foundation
+SPDX-License-Identifier: MIT OR Apache-2.0
+"""
 
 from __future__ import annotations
 

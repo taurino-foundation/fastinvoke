@@ -1,4 +1,19 @@
-"""Compile trusted application signatures without invoking handlers or providers."""
+"""Compile a trusted Python callable into a reusable command description.
+
+compile_command inspects the signature and resolves type hints with Annotated metadata.
+It separates payload fields from context, background tasks, named dependencies and
+uploads. Unsupported parameter kinds, conflicting markers and ambiguous aliases are
+rejected before the handler runs.
+
+CompiledCommand stores the callable, validation model and binding metadata. Its validate
+method checks payload fields and offloads file binding when needed; host injections are
+supplied later. describe returns a deep copy so consumers can inspect or edit schema
+information without mutating the stored description. A return annotation describes the
+handler rather than validating its output.
+
+Copyright (c) 2026 taurino-foundation
+SPDX-License-Identifier: MIT OR Apache-2.0
+"""
 
 from __future__ import annotations
 

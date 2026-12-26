@@ -1,4 +1,18 @@
-"""Root exception type and shared lifecycle/configuration failures."""
+"""Define the common exception state and shared infrastructure errors.
+
+FastInvokeError passes the message to Exception and retains a message, code and optional
+details for callers. Subclasses supply default codes and can specialize the public wire
+name through class attributes. Constructors store details without performing transport
+sanitization.
+
+Separate branches distinguish configuration and registration problems from lifecycle
+misuse and resource acquisition or shutdown failures. Multiple inheritance also allows
+selected errors to be caught as built-in TypeError, ValueError or RuntimeError
+instances.
+
+Copyright (c) 2026 taurino-foundation
+SPDX-License-Identifier: MIT OR Apache-2.0
+"""
 
 from __future__ import annotations
 

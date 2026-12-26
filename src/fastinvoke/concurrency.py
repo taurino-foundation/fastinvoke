@@ -1,4 +1,17 @@
-"""Backend-neutral helpers; the caller owns the running loop."""
+"""Bridge synchronous callables and iterators into an AnyIO application.
+
+run_in_threadpool binds keyword arguments before offloading blocking work. invoke awaits
+coroutine functions and async callable objects directly. For other callables it offloads
+the call and awaits the returned value if that value is itself awaitable.
+
+iterate_in_threadpool creates the iterator locally and offloads each next call, using a
+sentinel to detect exhaustion. Successive calls need not use the same thread.
+run_until_first_complete starts a task group and cancels its siblings when a participant
+returns normally; it does not return the winning value.
+
+Copyright (c) 2026 taurino-foundation
+SPDX-License-Identifier: MIT OR Apache-2.0
+"""
 
 import inspect
 from collections.abc import AsyncIterator, Awaitable, Callable, Iterable

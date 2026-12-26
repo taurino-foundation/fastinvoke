@@ -1,4 +1,19 @@
-"""Registration, override views and static dependency diagnostics."""
+"""Maintain dependency registrations and context-local replacement views.
+
+The container inherits these operations to associate typed keys with providers and
+scopes. register defaults to transient resolution, register_singleton checks a supplied
+instance and register_factory caches its result as a singleton. Base changes require an
+idle container and advance the graph generation.
+
+override installs a view in a ContextVar and restores the previous token on exit,
+allowing nested substitutions without rewriting the base mapping. reset_overrides
+changes the active view. validate and traverse compile registrations to inspect their
+dependencies without constructing services. Clearing registrations is distinct from
+shutting down resources.
+
+Copyright (c) 2026 taurino-foundation
+SPDX-License-Identifier: MIT OR Apache-2.0
+"""
 
 from __future__ import annotations
 

@@ -1,4 +1,18 @@
-"""Small adapters for native Pydantic v1 and v2 model APIs."""
+"""Adapt the installed Pydantic major version to a common internal API.
+
+CompatBaseModel forbids extra fields and validates assignments. On Pydantic 1 it
+implements the model_validate and model_dump entry points with parse_obj, dict and JSON
+conversion. On Pydantic 2 it delegates to the native methods. The before_validator
+adapter selects the corresponding pre-validation decorator.
+
+The command compiler uses these helpers to build payload models, extract flat input
+aliases and generate schemas using Python field names. Result conversion uses the
+installed encoder. This keeps version checks local without promising identical coercion
+rules or schema dialects.
+
+Copyright (c) 2026 taurino-foundation
+SPDX-License-Identifier: MIT OR Apache-2.0
+"""
 
 from __future__ import annotations
 

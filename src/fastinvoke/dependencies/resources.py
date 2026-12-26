@@ -1,4 +1,18 @@
-"""Resource acquisition, rollback and shielded reverse-order shutdown."""
+"""Acquire managed dependencies and unwind their cleanup callbacks.
+
+The internal state groups cached values, locks and exit stacks. Resource factories may
+return synchronous or asynchronous context managers or generators. Each successful entry
+records an exit stack. Releasing a suffix supports rollback; releasing all stacks shuts
+resources down in reverse acquisition order.
+
+Asynchronous release shields cleanup from AnyIO cancellation. Ordinary cleanup errors
+are collected and can be reported together with the original operation failure.
+InvocationScope tracks its event loop and outstanding resolutions. detach transfers
+responsibility for a successful invocation to a caller that must later await aclose.
+
+Copyright (c) 2026 taurino-foundation
+SPDX-License-Identifier: MIT OR Apache-2.0
+"""
 
 from __future__ import annotations
 

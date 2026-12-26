@@ -1,4 +1,21 @@
-"""Standalone dependency container with explicit resource ownership."""
+"""Coordinate dependency resolution and resource ownership on one event loop.
+
+DependencyContainer builds on the registration layer. Context variables track the
+current invocation and prevent a provider from recursively calling resolve instead of
+declaring its dependencies. The container records the AnyIO backend token to reject use
+from another loop.
+
+Each resolution attempt tracks active users and newly acquired state. A failed attempt
+can roll back when no other attempt overlapped it; otherwise another caller may already
+be using a published value. init_resources requires exclusive access for warmup.
+
+The invocation context manager restores the previous context on exit. Successful
+detachment transfers cleanup to the scope holder. Use aclose or async context exit for
+asynchronous resources; synchronous close cannot drain asynchronous exits.
+
+Copyright (c) 2026 taurino-foundation
+SPDX-License-Identifier: MIT OR Apache-2.0
+"""
 
 from __future__ import annotations
 

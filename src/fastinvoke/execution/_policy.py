@@ -1,4 +1,17 @@
-"""Scheduling policy chosen by Python registrations, never by wire data."""
+"""Define execution modes and check handler compatibility before scheduling.
+
+ExecutionMode distinguishes automatic selection, host coroutines, thread work and
+explicit process execution. ExecutionStrategy describes the async run interface that a
+custom scheduler can implement without inheriting a concrete engine class.
+
+The async predicate examines both coroutine functions and callable objects.
+validate_execution rejects mismatched explicit modes and obvious process targets such as
+bound methods and local functions. It does not execute the handler or prove that the
+target and its arguments can be pickled.
+
+Copyright (c) 2026 taurino-foundation
+SPDX-License-Identifier: MIT OR Apache-2.0
+"""
 
 import inspect
 from collections.abc import Callable

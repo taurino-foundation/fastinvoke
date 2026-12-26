@@ -1,4 +1,20 @@
-"""Compile and resolve explicit typed dependency graphs."""
+"""Compile explicit provider dependencies into a graph for each registration view.
+
+DependencyKey pairs a concrete runtime type with an optional name. Registration metadata
+is computed lazily from provider signatures. Annotated parameters marked with Depends
+become named edges; an unmarked required factory argument cannot be supplied implicitly.
+
+A view follows these edges recursively, checking missing registrations, cycles and
+attempts to retain a shorter-lived dependency. Compiled nodes record transitive keys so
+a replacement can invalidate affected plans and caches. An override view can reuse a
+parent node when all its registrations are unchanged.
+
+Compilation describes construction without calling factories. The resolver uses the
+separate runtime value check before publishing a provider result.
+
+Copyright (c) 2026 taurino-foundation
+SPDX-License-Identifier: MIT OR Apache-2.0
+"""
 
 from __future__ import annotations
 

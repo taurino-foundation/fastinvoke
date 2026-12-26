@@ -1,4 +1,18 @@
-"""Resolve compiled DAGs under the active container and invocation lifetimes."""
+"""Resolve compiled provider graphs under container and invocation lifetimes.
+
+A resolution attempt creates transient values directly. Cached nodes use a per-node
+AnyIO lock and a second cache check so competing tasks can share one successful
+construction. Invocation-scoped nodes require an active invocation. Independent child
+parameters can resolve concurrently before the parent factory receives its keywords.
+
+Managed exits are staged until the result passes its runtime type check. The attempt
+records new cache entries and exit positions for rollback. CompiledDependencyGraph
+retains the root key and registration generation, checks for stale plans and resolves
+through the current container view so active overrides are respected.
+
+Copyright (c) 2026 taurino-foundation
+SPDX-License-Identifier: MIT OR Apache-2.0
+"""
 
 from __future__ import annotations
 

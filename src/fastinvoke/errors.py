@@ -1,4 +1,17 @@
-"""Translate application failures once at the trusted host boundary."""
+"""Translate an application exception into a command failure response.
+
+failure searches the exception type's method resolution order for the first registered
+mapper. It invokes that mapper through the sync/async adapter and accepts only public
+error data or a command exception. Without a custom mapping, dependency and lifecycle
+failures receive generic messages and command codes select public error names.
+
+The resulting envelope is checked for MessagePack serialization before returning it. If
+translation itself raises an ordinary exception, the fallback logs its type and returns
+a fixed internal error rather than exposing the original exception text.
+
+Copyright (c) 2026 taurino-foundation
+SPDX-License-Identifier: MIT OR Apache-2.0
+"""
 
 import logging
 from collections.abc import Callable

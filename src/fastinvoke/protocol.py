@@ -1,4 +1,22 @@
-"""Typed protocol models and safe exception-to-wire conversion."""
+"""Define request, response and error models for transport adapters.
+
+InvokeRequest normalizes legacy input names, rejects duplicate spellings and accepts
+only an object or null for arguments. Callback identifiers are strict unsigned 32-bit
+integers. The JSON checker bounds nesting, checks string keys and rejects nonfinite
+numbers and integers outside the supported MessagePack range.
+
+InvokeResponse serializes the ok and data fields. The adapter handles request
+correlation. A private callback stays outside the envelope and is removed before it is
+awaited, so repeated drains do not repeat the same work.
+
+InvokeErrorData converts exceptions and nested groups into bounded public records.
+Detail conversion limits depth, collection size and text, and redacts matching sensitive
+keys. This is not a substitute for choosing safe public messages. Base exceptions
+outside Exception are re-raised rather than encoded.
+
+Copyright (c) 2026 taurino-foundation
+SPDX-License-Identifier: MIT OR Apache-2.0
+"""
 
 from __future__ import annotations
 

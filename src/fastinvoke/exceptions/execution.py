@@ -1,4 +1,17 @@
-"""Execution and concurrency failure categories."""
+"""Distinguish execution failures from admission and concurrency errors.
+
+ExecutionError covers unavailable executors, expired deadlines and failures during
+worker startup, execution or availability. Each subclass provides a distinct default
+code while sharing the execution wire name.
+
+CapacityExceededError belongs to the separate ConcurrencyError branch. Code catching
+only ExecutionError therefore does not catch an overloaded queue. The scheduler raises
+these exceptions; the classes do not terminate jobs, retry submissions or manage worker
+pools.
+
+Copyright (c) 2026 taurino-foundation
+SPDX-License-Identifier: MIT OR Apache-2.0
+"""
 
 from __future__ import annotations
 

@@ -1,4 +1,25 @@
-"""Type-preserving command registration and transport-neutral dispatch."""
+"""Register typed command handlers and coordinate request dispatch.
+
+CommandRegistry stores each compiled signature with its execution mode. The decorator
+returns the original function, while register supports an explicit public name.
+Registration rejects duplicate or reserved names and prevents process handlers from
+relying on host injections or uploads. bind associates one host context with the
+registry.
+
+dispatch validates the request envelope before entering the command error boundary.
+Before hooks receive mutable arguments ahead of command validation. The dispatcher binds
+inputs and runs the handler; ordinary failures are translated into responses. After
+hooks observe snapshots, and their ordinary failures are logged without replacing the
+reply.
+
+The busy count protects configuration and shutdown while calls or deferred work remain
+outstanding. close resets the registry for reuse; aclose permanently closes it and
+awaits shutdown of owned resources. Injected containers and engines remain the
+responsibility of their owners.
+
+Copyright (c) 2026 taurino-foundation
+SPDX-License-Identifier: MIT OR Apache-2.0
+"""
 
 from __future__ import annotations
 

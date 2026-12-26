@@ -1,4 +1,16 @@
-"""Public exception re-exports for applications and transport adapters."""
+"""Collect FastInvoke exception classes and command error codes in one namespace.
+
+This module re-exports the shared base, registration and lifecycle errors alongside the
+command, dependency, execution and concurrency families. The explicit __all__ list
+defines the public names for wildcard imports.
+
+Each import refers to the original class, so exception matching works the same through
+this namespace or its defining submodule. These exports do not install handlers or
+translate failures into protocol responses.
+
+Copyright (c) 2026 taurino-foundation
+SPDX-License-Identifier: MIT OR Apache-2.0
+"""
 
 from .base import (
     ConfigurationError,

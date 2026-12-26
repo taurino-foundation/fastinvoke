@@ -1,4 +1,17 @@
-"""Explicit metadata for selecting a dependency in a Python signature."""
+"""Mark an annotated parameter as a dependency supplied by the host.
+
+Depends is a frozen, slotted dataclass used as metadata in typing.Annotated. In
+Annotated[Store, Depends("reader")], Store supplies the runtime type and reader
+distinguishes that registration from other stores. Omitting the name selects the unnamed
+key.
+
+The marker stores a declaration, not a provider or a resolved instance. The command and
+dependency compilers interpret it when inspecting signatures; constructing the marker
+neither looks up a service nor opens a resource.
+
+Copyright (c) 2026 taurino-foundation
+SPDX-License-Identifier: MIT OR Apache-2.0
+"""
 
 from __future__ import annotations
 

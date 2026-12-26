@@ -1,4 +1,21 @@
-"""Bind validated arguments to invocation-scoped resources."""
+"""Bind a compiled command to one invocation and manage its lifetime.
+
+execute validates arguments and uploads before acquiring dependencies. It supplies the
+bound host context and a fresh background queue when requested. A single dependency is
+awaited directly; multiple parameters are resolved in an AnyIO task group inside the
+same invocation scope.
+
+The execution engine receives keyword arguments and a trusted mode. Joining cancelled
+thread work prevents early release of resources still in use. The result is converted to
+wire data before the success response is returned.
+
+With queued work, the response takes ownership of the detached scope. The host must
+await run_background even if sending fails. The attached callback runs the queue,
+shields scope cleanup and releases the registry busy count in nested finally blocks.
+
+Copyright (c) 2026 taurino-foundation
+SPDX-License-Identifier: MIT OR Apache-2.0
+"""
 
 from __future__ import annotations
 

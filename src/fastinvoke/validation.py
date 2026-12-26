@@ -1,4 +1,19 @@
-"""Command input normalization and transport-safe output validation."""
+"""Normalize command payloads and convert handler results to wire data.
+
+Input validation maps accepted aliases to model keys and rejects unknown or duplicate
+arguments. The compiled Pydantic model supplies validated Python values, including
+nested model instances. Validation failures expose limited field locations and
+categories rather than raw inputs or validator messages.
+
+Output conversion handles containers recursively, represents finite Decimal values as
+strings and delegates other supported objects to the compatibility encoder. It rejects
+colliding normalized dictionary keys. A final JSON compatibility check runs before
+returning the value; conversion failures become SerializationError with the original
+exception chained.
+
+Copyright (c) 2026 taurino-foundation
+SPDX-License-Identifier: MIT OR Apache-2.0
+"""
 
 from __future__ import annotations
 

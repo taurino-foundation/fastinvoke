@@ -1,4 +1,17 @@
-"""Sequential in-process work owned by the response adapter."""
+"""Collect in-process callbacks for execution after a response.
+
+BackgroundTask binds a callable and its arguments with functools.partial. ParamSpec
+preserves the callable signature for type checkers. Calling the task delegates to invoke
+so synchronous and asynchronous callbacks share one awaitable interface.
+
+BackgroundTasks copies the initial sequence and appends new tasks in order. Awaiting the
+collection runs them sequentially; an exception stops later callbacks. The collection
+does not schedule itself or clear its list. The response, not the list, controls
+one-time delivery of attached work.
+
+Copyright (c) 2026 taurino-foundation
+SPDX-License-Identifier: MIT OR Apache-2.0
+"""
 
 from collections.abc import Callable, Sequence
 from functools import partial

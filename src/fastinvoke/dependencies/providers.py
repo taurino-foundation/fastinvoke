@@ -1,4 +1,18 @@
-"""Typed provider primitives with lazy async and singleton resolution."""
+"""Adapt objects, factories and managed resources to the provider protocol.
+
+Provider is a runtime-checkable structural protocol with an async provide method.
+ObjectProvider returns an existing value. FactoryProvider calls a factory with optional
+resolved keywords, supports explicit thread offload and awaits awaitable results.
+SelectorProvider chooses among configured sources at resolution time.
+
+A standalone SingletonProvider uses an unset sentinel and a lazily created AnyIO lock to
+cache a successful result, including None. Container-managed caching instead follows the
+registered scope. ResourceProvider describes a factory for the lifecycle manager and
+rejects direct provision because no owner would be available to close it.
+
+Copyright (c) 2026 taurino-foundation
+SPDX-License-Identifier: MIT OR Apache-2.0
+"""
 
 from __future__ import annotations
 

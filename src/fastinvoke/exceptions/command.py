@@ -1,4 +1,17 @@
-"""Command, validation, and serialization exception contracts."""
+"""Define public command failure codes and distinguish serialization failures.
+
+CommandErrorCode combines str and Enum. Its string and formatting methods expose the
+protocol value instead of the qualified enum member name. CommandException accepts a
+code, public message and optional details, preserving the enum member on the exception.
+
+CommandValidationError fixes the code for invalid arguments. SerializationError derives
+directly from FastInvokeError, so a failed result conversion is not mistaken for an
+intentional command rejection. Conversion of details to wire data happens outside these
+classes.
+
+Copyright (c) 2026 taurino-foundation
+SPDX-License-Identifier: MIT OR Apache-2.0
+"""
 
 from __future__ import annotations
 

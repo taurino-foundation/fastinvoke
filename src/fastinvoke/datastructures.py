@@ -1,4 +1,17 @@
-"""Upload declarations and transport-owned file streams."""
+"""Describe upload parameters and bind transport-owned binary streams.
+
+File declares an inclusive byte limit. UploadFile wraps a stream and its reported size,
+exposing thread-offloaded read, seek, tell and close operations and an asynchronous
+context manager. A filename and media type are metadata, not proof of content.
+
+FileParameter.bind measures a seekable stream, rewinds it and checks both the measured
+and declared sizes. A bytes parameter consumes a checked copy; a handle parameter
+receives the rewound wrapper. The mapping binder rejects unexpected or missing uploads.
+The adapter owns stream closure and must keep the stream open while it is needed.
+
+Copyright (c) 2026 taurino-foundation
+SPDX-License-Identifier: MIT OR Apache-2.0
+"""
 
 from __future__ import annotations
 

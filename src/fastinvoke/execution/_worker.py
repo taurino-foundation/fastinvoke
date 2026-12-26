@@ -1,4 +1,19 @@
-"""Trusted, internal Python IPC only. Never accept transport bytes here."""
+"""Encode trusted process-pool calls and reconstruct their results on the host.
+
+The host pickles a Python callable and keyword arguments. The worker checks for an
+initializer failure, decodes the call and runs it directly or starts an AnyIO loop for
+an async target with a configured backend. Successful results are pickled in the worker.
+
+A small failure record distinguishes startup, handler and serialization failures.
+Explicit command failures preserve their public code and message, not arbitrary details.
+Other failures report the exception type instead of forwarding its message or traceback.
+
+Pickle can execute code while loading. This is a private channel between trusted Python
+processes, never a decoder for bytes supplied by a network client.
+
+Copyright (c) 2026 taurino-foundation
+SPDX-License-Identifier: MIT OR Apache-2.0
+"""
 
 import pickle
 from collections.abc import Callable

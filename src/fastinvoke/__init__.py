@@ -1,4 +1,17 @@
-"""FastInvoke: typed, transport-neutral command execution primitives."""
+"""Expose the public FastInvoke API through a single package namespace.
+
+This package initializer re-exports the original objects from the command, dependency,
+execution, protocol and exception modules. For example, importing CommandRegistry here
+gives callers the same class as importing it from command_registry, not a wrapper or a
+shared registry instance.
+
+The explicit __all__ list defines the names exported by a wildcard import. Applications
+still create and own their registries and choose how to transport requests. Importing
+the package does not start a server, an event loop or a pool of workers.
+
+Copyright (c) 2026 taurino-foundation
+SPDX-License-Identifier: MIT OR Apache-2.0
+"""
 
 from .background import BackgroundTask, BackgroundTasks
 from .command_registry import CommandRegistry
