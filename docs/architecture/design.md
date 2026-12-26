@@ -34,7 +34,7 @@ Build a new, independently implemented, typed, transport-neutral Python command 
 - Canonical requests use `method`, `result_id`, `error_id`, and `args`; legacy aliases are accepted only through a documented migration path and never emitted on serialization. Responses remain `{ok, data}` with safe structured error data.
 - A single exception hierarchy owns stable codes and safe serialization. Internal causes remain available for Python chaining but are not exposed by default.
 - Reference analyses are documented as comparisons and do not imply source reuse.
-- The FuncInvoke checkout's `LICENSE` file was observed to be empty. FastInvoke will not infer a license grant from it; until the project owner supplies a license, documentation must state that the licensing status is unspecified.
+- Original FastInvoke material is offered under MIT OR Apache-2.0. No rights to reference repositories are inferred.
 
 ## Comparison Summary
 

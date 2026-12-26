@@ -1,6 +1,6 @@
 # FastInvoke 0.1.0 — technical verification report
 
-Local Windows 11 alpha build, 25 December 2026. Project root: `fastinvoke/`. The absolute path is supplied privately in chat only. No package publication, name reservation, push or merge. The new name has not been cleared for publication. License selection remains pending.
+Local Windows 11 alpha build, 25 December 2026. Project root: `fastinvoke/`. The absolute path is supplied privately in chat only. No package publication, name reservation, push or merge. The new name has not been cleared for publication. Subsequent license decision: MIT OR Apache-2.0 (see `LICENSE`).
 
 ## Findings
 
@@ -78,7 +78,7 @@ All paths below are new relative to the original sibling checkouts. Brace groups
 
 ```text
 .github/workflows/ci.yml
-.gitignore  .python-version  CHANGELOG.md  LICENSE-STATUS.md  README.md  pyproject.toml  uv.lock
+.gitignore  .python-version  CHANGELOG.md  LICENSE  LICENSE-MIT  LICENSE-APACHE  LICENSE.spdx  LICENSE-STATUS.md  CONTRIBUTING.md  README.md  pyproject.toml  uv.lock
 benchmarks/measure.py
 scripts/check_line_limits.py
 docs/verification.md

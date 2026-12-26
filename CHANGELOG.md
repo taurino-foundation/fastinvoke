@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Licensed original FastInvoke material under MIT OR Apache-2.0 at the recipient’s option.
+
 - Added `CommandRegistry`, native Pydantic v1/v2 argument compilation and typed file binding.
 - Added named providers, compiled dependency graphs, overrides and transferable resource lifetimes.
 - Added bounded host, thread and process execution, cancellation signals and background work.

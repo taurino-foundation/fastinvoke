@@ -18,7 +18,7 @@
 - Pydantic v1 support is limited to Python 3.10–3.13; Python 3.14 uses Pydantic v2; do not install both majors together.
 - Keep the core transportunabhängig and do not add HTTP/WebSocket frameworks.
 - Do not start or reconfigure global event loops or multiprocessing start methods.
-- Do not publish or reserve package names. Do not invent licensing rights; source license status is unspecified.
+- Do not publish or reserve package names. Do not invent licensing rights; see `LICENSE` for the owner-approved terms.
 - Canonical protocol fields are `method`, `result_id`, `error_id`, and `args`; responses retain `{ok, data}`.
 
 ## Review Focus
@@ -35,7 +35,7 @@
 
 **Files:** Create `pyproject.toml`, `.gitignore`, `.python-version`, `README.md`, `CHANGELOG.md`, `LICENSE-STATUS.md`, `.github/workflows/ci.yml`, `scripts/check_line_limits.py`, `src/fastinvoke/__init__.py`, and `src/fastinvoke/py.typed`.
 
-**Interfaces:** Distribution and import name are `fastinvoke`. No reference checkout is used as a dependency. License status is explicitly unspecified pending owner direction.
+**Interfaces:** Distribution and import name are `fastinvoke`. No reference checkout is used as a dependency. The owner selected MIT OR Apache-2.0 for original FastInvoke material.
 
 - [ ] Configure a src-layout package, uv build backend, test/lint/type tooling, Pydantic version constraints and optional AnyIO/uvloop/Trio extras.
 - [ ] Add a script that counts physical lines for handwritten `.py` files and excludes only `src/fastinvoke/_utils.py`.

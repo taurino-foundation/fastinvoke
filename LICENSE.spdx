@@ -1,0 +1,20 @@
+SPDXVersion: SPDX-2.3
+DataLicense: CC0-1.0
+SPDXID: SPDXRef-DOCUMENT
+DocumentName: fastinvoke-0.1.0
+DocumentNamespace: https://spdx.org/spdxdocs/fastinvoke-bb481520-42d1-4c4a-bebe-785af4444f64
+Creator: Organization: taurino-foundation
+Created: 2026-12-26T08:25:33Z
+DocumentComment: <text>Package-level declaration for the FastInvoke Python distribution. Not a file inventory, dependency SBOM or independent license audit.</text>
+
+PackageName: fastinvoke
+SPDXID: SPDXRef-Package-fastinvoke
+PackageVersion: 0.1.0
+PackageDownloadLocation: NOASSERTION
+FilesAnalyzed: false
+PackageLicenseConcluded: NOASSERTION
+PackageLicenseDeclared: MIT OR Apache-2.0
+PackageCopyrightText: Copyright (c) 2026 taurino-foundation
+PackageSummary: A typed, transport-neutral command and dependency engine for Python.
+
+Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-Package-fastinvoke

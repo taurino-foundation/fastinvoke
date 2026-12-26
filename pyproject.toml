@@ -3,6 +3,8 @@ name = "fastinvoke"
 version = "0.1.0"
 description = "A typed, transport-neutral command and dependency engine."
 readme = "README.md"
+license = "MIT OR Apache-2.0"
+license-files = ["LICENSE", "LICENSE-MIT", "LICENSE-APACHE"]
 requires-python = ">=3.10,<3.15"
 keywords = ["command-execution", "dependency-injection", "async", "transport-neutral"]
 classifiers = [
